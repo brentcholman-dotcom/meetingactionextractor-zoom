@@ -1,0 +1,179 @@
+{
+  "haiku_output": {
+    "required_fields": [
+      "action_items",
+      "metadata"
+    ],
+    "action_item_fields": [
+      "id",
+      "assignee", 
+      "task",
+      "due_date",
+      "priority",
+      "context",
+      "confidence"
+    ],
+    "metadata_fields": [
+      "total_items",
+      "extraction_notes"
+    ],
+    "format_checks": [
+      {
+        "field": "id",
+        "rule": "matches_pattern",
+        "pattern": "^AI-\\d{3}$",
+        "error": "ID must be in format AI-XXX"
+      },
+      {
+        "field": "due_date",
+        "rule": "date_or_null",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$|^null$",
+        "error": "Due date must be YYYY-MM-DD or null"
+      },
+      {
+        "field": "priority",
+        "rule": "enum",
+        "values": ["high", "medium", "low"],
+        "error": "Priority must be high, medium, or low"
+      },
+      {
+        "field": "confidence",
+        "rule": "enum",
+        "values": ["high", "medium", "low"],
+        "error": "Confidence must be high, medium, or low"
+      }
+    ],
+    "content_rules": [
+      {
+        "rule": "assignee_not_empty",
+        "check": "len(assignee) > 0",
+        "error": "Assignee cannot be empty"
+      },
+      {
+        "rule": "task_min_length",
+        "check": "len(task) >= 10",
+        "error": "Task description too short (min 10 chars)"
+      },
+      {
+        "rule": "task_max_length",
+        "check": "len(task) <= 500",
+        "error": "Task description too long (max 500 chars)"
+      },
+      {
+        "rule": "context_provided",
+        "check": "len(context) > 0",
+        "error": "Context quote required"
+      },
+      {
+        "rule": "total_matches_array",
+        "check": "metadata.total_items == len(action_items)",
+        "error": "Metadata count doesn't match action items array"
+      },
+      {
+        "rule": "max_items",
+        "check": "len(action_items) <= 20",
+        "error": "Too many items (max 20, escalate if more)"
+      },
+      {
+        "rule": "unique_ids",
+        "check": "len(set(ids)) == len(ids)",
+        "error": "Duplicate action item IDs found"
+      }
+    ]
+  },
+  "sonnet_assessment": {
+    "required_fields": [
+      "verdict",
+      "issues_found",
+      "corrected_output",
+      "review_notes"
+    ],
+    "valid_verdicts": ["pass", "fixed", "escalate"],
+    "issue_types": [
+      "wrong_assignee",
+      "wrong_task",
+      "wrong_date",
+      "wrong_priority",
+      "phantom_item",
+      "missing_item",
+      "merged_items",
+      "split_items",
+      "confidence_mismatch"
+    ],
+    "format_checks": [
+      {
+        "field": "verdict",
+        "rule": "enum",
+        "values": ["pass", "fixed", "escalate"],
+        "error": "Verdict must be pass, fixed, or escalate"
+      },
+      {
+        "field": "issues_found",
+        "rule": "is_array",
+        "error": "issues_found must be an array"
+      }
+    ],
+    "content_rules": [
+      {
+        "rule": "escalation_reason_required",
+        "check": "if verdict == 'escalate' then escalation_reason exists and len > 0",
+        "error": "Escalation requires a reason"
+      },
+      {
+        "rule": "corrected_output_valid",
+        "check": "corrected_output passes haiku_output validation",
+        "error": "Corrected output must be valid"
+      },
+      {
+        "rule": "fixed_has_issues",
+        "check": "if verdict == 'fixed' then len(issues_found) > 0",
+        "error": "Fixed verdict requires at least one issue"
+      }
+    ]
+  },
+  "opus_resolution": {
+    "required_fields": [
+      "resolution",
+      "reasoning",
+      "process_improvement"
+    ],
+    "resolution_fields": [
+      "action_items",
+      "metadata"
+    ],
+    "reasoning_fields": [
+      "escalation_type",
+      "key_decisions",
+      "confidence_assessment"
+    ],
+    "action_item_extended_fields": [
+      "id",
+      "assignee",
+      "task", 
+      "due_date",
+      "priority",
+      "context",
+      "confidence",
+      "opus_notes",
+      "requires_human_review"
+    ],
+    "content_rules": [
+      {
+        "rule": "decisions_documented",
+        "check": "len(key_decisions) > 0",
+        "error": "Opus must document key decisions"
+      },
+      {
+        "rule": "human_review_items_listed",
+        "check": "if any requires_human_review then review_items populated",
+        "error": "Items requiring human review must be listed in metadata"
+      }
+    ]
+  },
+  "global_rules": {
+    "json_valid": "Output must be valid JSON",
+    "no_markdown_wrapper": "Output must not be wrapped in markdown code blocks",
+    "encoding": "UTF-8",
+    "max_output_size": 50000
+  }
+}

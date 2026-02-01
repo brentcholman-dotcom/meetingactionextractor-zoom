@@ -1,0 +1,95 @@
+{
+  "escalation_triggers": [
+    {
+      "condition": "Ambiguous task ownership",
+      "detection": "Multiple people mentioned in context of single task without clear assignment",
+      "keywords": ["we should", "someone needs to", "team will"],
+      "threshold": null
+    },
+    {
+      "condition": "Complex task dependencies",
+      "detection": "Action items reference other action items or have sequence requirements",
+      "keywords": ["after", "once", "depends on", "blocked by", "before we can"],
+      "threshold": "2+ dependent items"
+    },
+    {
+      "condition": "Conflicting information in transcript",
+      "detection": "Same task assigned to multiple people or contradictory due dates",
+      "keywords": null,
+      "threshold": null
+    },
+    {
+      "condition": "High-stakes decisions",
+      "detection": "Action items involve legal, financial, HR, or security matters",
+      "keywords": ["legal", "contract", "budget", "salary", "termination", "compliance", "audit", "security", "confidential"],
+      "threshold": null
+    },
+    {
+      "condition": "Volume exceeds threshold",
+      "detection": "More than 15 action items extracted",
+      "keywords": null,
+      "threshold": 15
+    },
+    {
+      "condition": "Low confidence cluster",
+      "detection": "More than 30% of items marked low confidence",
+      "keywords": null,
+      "threshold": 0.3
+    },
+    {
+      "condition": "Missing critical context",
+      "detection": "References to prior meetings, documents, or decisions not in transcript",
+      "keywords": ["as we discussed", "per the document", "from last time", "you know the one"],
+      "threshold": null
+    },
+    {
+      "condition": "Technical domain uncertainty",
+      "detection": "Specialized terminology that affects task interpretation",
+      "keywords": null,
+      "threshold": null
+    }
+  ],
+  "complexity_indicators": [
+    "Multiple assignees for single deliverable",
+    "Conditional task execution (if/then scenarios)",
+    "Cross-team coordination required",
+    "External stakeholder involvement",
+    "Timeline conflicts between items",
+    "Resource contention mentioned",
+    "Approval chains referenced"
+  ],
+  "uncertainty_signals": [
+    "Sonnet confidence below 70%",
+    "Haiku used 'low' confidence on 3+ items",
+    "Task descriptions contain question marks",
+    "Assignee names fuzzy matched (not exact)",
+    "Due dates inferred rather than stated",
+    "Context quotes are short (<10 words)"
+  ],
+  "never_escalate_for": [
+    "Simple typo corrections in names",
+    "Minor date calculation adjustments (1-2 days)",
+    "Priority level disagreements without urgency language",
+    "Formatting issues in output",
+    "Single low-confidence item among many high-confidence ones",
+    "Missing action items that Sonnet can confidently add"
+  ],
+  "auto_escalate_patterns": [
+    {
+      "pattern": "\\b(lawsuit|litigation|attorney|general counsel|outside counsel)\\b",
+      "reason": "Legal matters require careful handling"
+    },
+    {
+      "pattern": "\\b(terminate|termination|layoff|severance|fire someone)\\b",
+      "reason": "Personnel decisions are high-stakes"
+    },
+    {
+      "pattern": "\\b(merger|acquisition|IPO|series [a-z] funding)\\b",
+      "reason": "Corporate transactions need precision"
+    },
+    {
+      "pattern": "\\b(security breach|data breach|vulnerability|security incident)\\b",
+      "reason": "Security matters are time-sensitive"
+    }
+  ]
+}

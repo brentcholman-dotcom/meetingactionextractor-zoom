@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+venv/
+ENV/
+*.log
+extraction_results.json
+feedback_log.json
+.git/
+.gitignore
+.ipynb_checkpoints
+.pytest_cache/
+tests/

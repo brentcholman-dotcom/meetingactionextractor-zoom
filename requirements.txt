@@ -1,0 +1,22 @@
+# Core dependencies
+anthropic>=0.39.0
+flask>=3.0.0
+requests>=2.31.0
+
+# Task queue
+celery>=5.3.6
+redis>=5.0.1
+
+# Database
+SQLAlchemy>=2.0.21
+psycopg2-binary>=2.9.9
+
+# Production server
+gunicorn>=21.0.0
+
+# Optional: for email notifications
+# (standard library smtplib is used, no extra packages needed)
+
+# Development/testing
+pytest>=7.4.0
+pytest-cov>=4.1.0
