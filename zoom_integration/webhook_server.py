@@ -51,6 +51,9 @@ class Config:
     # Anthropic API key
     ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
     
+    # Dashboard security
+    DASHBOARD_PASSWORD = os.environ.get("DASHBOARD_PASSWORD")
+    
     # Security settings
     TIMESTAMP_TOLERANCE_SECONDS = int(os.environ.get("TIMESTAMP_TOLERANCE", "300"))  # 5 minutes
     ENABLE_IP_ALLOWLIST = os.environ.get("ENABLE_IP_ALLOWLIST", "false").lower() == "true"
@@ -153,6 +156,8 @@ class Config:
             missing.append("ZOOM_CLIENT_SECRET")
         if not cls.ANTHROPIC_API_KEY:
             missing.append("ANTHROPIC_API_KEY")
+        if not cls.DASHBOARD_PASSWORD:
+            missing.append("DASHBOARD_PASSWORD")
         return missing
 
 
@@ -294,6 +299,25 @@ def require_zoom_auth(f):
     return decorated_function
 
 
+def require_dashboard_auth(f):
+    """
+    Decorator that enforces Basic Auth for the dashboard.
+    """
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        auth = request.authorization
+        if not Config.DASHBOARD_PASSWORD:
+            logger.error("DASHBOARD_PASSWORD not configured")
+            abort(500, "Server configuration error")
+            
+        if not auth or auth.username != "admin" or auth.password != Config.DASHBOARD_PASSWORD:
+            return ('Unauthorized', 401, {
+                'WWW-Authenticate': 'Basic realm="Dashboard Login"'
+            })
+        return f(*args, **kwargs)
+    return decorated_function
+
+
 # =============================================================================
 # Flask Application
 # =============================================================================
@@ -320,12 +344,14 @@ def health_check():
 
 
 @app.route("/", methods=["GET"])
+@require_dashboard_auth
 def dashboard():
     """Render the monitoring dashboard."""
     return render_template("dashboard.html")
 
 
 @app.route("/api/meetings", methods=["GET"])
+@require_dashboard_auth
 def get_meetings():
     """API endpoint to get meeting statistics for the dashboard."""
     from zoom_integration.models import SessionLocal, Meeting, ProcessingStatus

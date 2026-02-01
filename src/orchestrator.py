@@ -203,7 +203,7 @@ class ActionExtractorOrchestrator:
             return json.loads(cleaned)
         except json.JSONDecodeError as e:
             logger.error(f"JSON parse error: {e}")
-            logger.error(f"Raw output: {cleaned[:500]}...")
+            logger.error(f"Raw output snippet: {cleaned[:50]}...")
             return {"error": str(e), "raw": cleaned}
     
     def _validate_haiku_output(self, parsed: dict) -> list[str]:
